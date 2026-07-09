@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — Services — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/admin/dashboard.html">Dashboard</a>
+      <a href="/admin/services.html" class="active">Services</a>
+      <a href="/admin/orders.html">Orders</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">admin / services</span>
+  <h1 style="margin-top:0.6em;">Printing services</h1>
+
+  <div class="grid" style="grid-template-columns: 1fr 1.4fr; gap: 2rem;">
+    <section class="panel form-panel">
+      <h3 id="form-title">New service</h3>
+      <form id="service-form">
+        <input type="hidden" id="service-id" />
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" required />
+        </div>
+        <div class="field">
+          <label for="material">Material</label>
+          <input id="material" type="text" placeholder="PLA, ABS, PETG, RESIN..." required />
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" rows="3"></textarea>
+        </div>
+        <div class="grid cols-2">
+          <div class="field">
+            <label for="baseFee">Minimum job fee (₱)</label>
+            <input id="baseFee" type="number" min="0" step="0.01" required />
+          </div>
+          <div class="field">
+            <label for="pricePerGram">Price / gram (₱)</label>
+            <input id="pricePerGram" type="number" min="0" step="0.01" required />
+          </div>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="active" style="width:auto; margin-right:0.4rem;" checked />Active</label>
+        </div>
+        <p class="error-text" id="form-error" hidden></p>
+        <button type="submit" id="submit-btn">Save service</button>
+        <button type="button" id="cancel-edit" hidden>Cancel edit</button>
+      </form>
+    </section>
+
+    <section>
+      <div id="services-table"><p class="muted">Loading…</p></div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { apiFetch } from "/js/api.js";
+  import { guardPage, renderNav } from "/js/auth.js";
+
+  guardPage({ requireAdmin: true });
+  renderNav();
+
+  const form = document.getElementById("service-form");
+  const errorText = document.getElementById("form-error");
+
+  function resetForm() {
+    form.reset();
+    document.getElementById("service-id").value = "";
+    document.getElementById("active").checked = true;
+    document.getElementById("form-title").textContent = "New service";
+    document.getElementById("cancel-edit").hidden = true;
+  }
+
+  async function loadServices() {
+    const table = document.getElementById("services-table");
+    try {
+      const services = await apiFetch("/admin/services");
+      if (services.length === 0) {
+        table.innerHTML = `<p class="muted">No services yet.</p>`;
+        return;
+      }
+      table.innerHTML = `
+        <table>
+          <thead><tr><th>Name</th><th>Material</th><th>Min. fee</th><th>Per g</th><th>Active</th><th></th></tr></thead>
+          <tbody>
+            ${services.map((s) => `
+              <tr>
+                <td>${s.name}</td>
+                <td>${s.material}</td>
+                <td>₱${Number(s.baseFee).toFixed(2)}</td>
+                <td>₱${Number(s.pricePerGram).toFixed(2)}</td>
+                <td>${s.active ? "yes" : "no"}</td>
+                <td>
+                  <button type="button" data-edit="${s.id}">Edit</button>
+                  <button type="button" class="danger" data-delete="${s.id}">Delete</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      table.querySelectorAll("[data-edit]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const s = services.find((x) => String(x.id) === btn.dataset.edit);
+          document.getElementById("service-id").value = s.id;
+          document.getElementById("name").value = s.name;
+          document.getElementById("material").value = s.material;
+          document.getElementById("description").value = s.description ?? "";
+          document.getElementById("baseFee").value = s.baseFee;
+          document.getElementById("pricePerGram").value = s.pricePerGram;
+          document.getElementById("active").checked = s.active;
+          document.getElementById("form-title").textContent = `Edit: ${s.name}`;
+          document.getElementById("cancel-edit").hidden = false;
+        })
+      );
+
+      table.querySelectorAll("[data-delete]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          if (!confirm("Delete this service?")) return;
+          await apiFetch(`/admin/services/${btn.dataset.delete}`, { method: "DELETE" });
+          loadServices();
+        })
+      );
+    } catch (err) {
+      table.innerHTML = `<p class="error-text">${err.message}</p>`;
+    }
+  }
+
+  document.getElementById("cancel-edit").addEventListener("click", resetForm);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorText.hidden = true;
+
+    const payload = {
+      name: document.getElementById("name").value,
+      material: document.getElementById("material").value,
+      description: document.getElementById("description").value,
+      baseFee: Number(document.getElementById("baseFee").value),
+      pricePerGram: Number(document.getElementById("pricePerGram").value),
+      active: document.getElementById("active").checked,
+    };
+
+    const id = document.getElementById("service-id").value;
+
+    try {
+      if (id) {
+        await apiFetch(`/admin/services/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+      } else {
+        await apiFetch("/admin/services", { method: "POST", body: JSON.stringify(payload) });
+      }
+      resetForm();
+      loadServices();
+    } catch (err) {
+      errorText.textContent = err.message;
+      errorText.hidden = false;
+    }
+  });
+
+  loadServices();
+</script>
+
+</body>
+</html>

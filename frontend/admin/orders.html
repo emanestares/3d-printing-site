@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — Orders — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/admin/dashboard.html">Dashboard</a>
+      <a href="/admin/services.html">Services</a>
+      <a href="/admin/orders.html" class="active">Orders</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">admin / orders</span>
+  <h1 style="margin-top:0.6em;">All orders</h1>
+
+  <div id="orders-table"><p class="muted">Loading…</p></div>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { apiFetch } from "/js/api.js";
+  import { guardPage, renderNav } from "/js/auth.js";
+
+  guardPage({ requireAdmin: true });
+  renderNav();
+
+  const STATUSES = ["PENDING", "ACCEPTED", "PRINTING", "COMPLETED", "CANCELLED"];
+
+  async function loadOrders() {
+    const container = document.getElementById("orders-table");
+    try {
+      const orders = await apiFetch("/admin/orders");
+      if (orders.length === 0) {
+        container.innerHTML = `<p class="muted">No orders yet.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Service</th><th>Qty</th><th>Total</th><th>Notes</th><th>Placed</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            ${orders.map((o) => `
+              <tr>
+                <td>${o.modelName}</td>
+                <td>${o.serviceName}</td>
+                <td>${o.quantity}</td>
+                <td>₱${Number(o.quotedPrice).toFixed(2)}</td>
+                <td class="muted">${o.notes ?? ""}</td>
+                <td class="muted">${new Date(o.createdAt).toLocaleDateString()}</td>
+                <td>
+                  <select data-order-id="${o.id}">
+                    ${STATUSES.map((s) => `<option value="${s}" ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      container.querySelectorAll("select[data-order-id]").forEach((select) =>
+        select.addEventListener("change", async () => {
+          select.disabled = true;
+          try {
+            await apiFetch(`/admin/orders/${select.dataset.orderId}/status`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: select.value }),
+            });
+          } catch (err) {
+            alert(err.message);
+          } finally {
+            select.disabled = false;
+          }
+        })
+      );
+    } catch (err) {
+      container.innerHTML = `<p class="error-text">${err.message}</p>`;
+    }
+  }
+
+  loadOrders();
+</script>
+
+</body>
+</html>

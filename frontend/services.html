@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Services — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/index.html">Home</a>
+      <a href="/services.html" class="active">Services</a>
+      <a href="/order.html">Order Printing</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">02 / printing services available</span>
+  <h1 style="margin-top:0.6em;">Services</h1>
+  <p>Pricing is a base handling fee plus a per-gram material rate, estimated from your model's size.</p>
+
+  <div class="grid cols-3 mt-lg" id="services-grid">
+    <p class="muted">Loading services…</p>
+  </div>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { apiFetch } from "/js/api.js";
+  import { renderNav } from "/js/auth.js";
+  renderNav();
+
+  const grid = document.getElementById("services-grid");
+
+  apiFetch("/services")
+    .then((services) => {
+      if (services.length === 0) {
+        grid.innerHTML = `<p class="muted">No services are available right now.</p>`;
+        return;
+      }
+      grid.innerHTML = services.map((s) => `
+        <div class="card">
+          <span class="dimension-label">${s.material}</span>
+          <h3>${s.name}</h3>
+          <p>${s.description ?? ""}</p>
+          <table>
+            <tr><td class="muted">Minimum job fee</td><td class="text-right">₱${Number(s.baseFee).toFixed(2)}</td></tr>
+            <tr><td class="muted">Per gram</td><td class="text-right">₱${Number(s.pricePerGram).toFixed(2)}</td></tr>
+          </table>
+          <a class="btn" href="/order.html?serviceId=${s.id}" style="display:inline-block;margin-top:0.8rem;">Order with this service</a>
+        </div>
+      `).join("");
+    })
+    .catch((err) => {
+      grid.innerHTML = `<p class="error-text">${err.message}</p>`;
+    });
+</script>
+
+</body>
+</html>

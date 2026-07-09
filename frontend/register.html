@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Register — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/index.html">Home</a>
+      <a href="/services.html">Services</a>
+      <a href="/order.html">Order Printing</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">access / register</span>
+  <h1 style="margin-top:0.6em;">Create an account</h1>
+
+  <form id="register-form" class="panel form-panel">
+    <div class="field">
+      <label for="fullName">Full name</label>
+      <input id="fullName" type="text" required autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" required minlength="8" autocomplete="new-password" />
+    </div>
+    <p class="hint" style="margin-top:-0.8rem;">Minimum 8 characters.</p>
+    <p class="error-text" id="error-text" hidden></p>
+    <button type="submit">Create account</button>
+    <p class="hint" style="margin-top:0.8rem;">Already have an account? <a href="/login.html">Log in</a>.</p>
+  </form>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { register, renderNav } from "/js/auth.js";
+  renderNav();
+
+  document.getElementById("register-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorText = document.getElementById("error-text");
+    errorText.hidden = true;
+    try {
+      await register(
+        document.getElementById("email").value,
+        document.getElementById("password").value,
+        document.getElementById("fullName").value
+      );
+      window.location.href = "/index.html";
+    } catch (err) {
+      errorText.textContent = err.message;
+      errorText.hidden = false;
+    }
+  });
+</script>
+
+</body>
+</html>

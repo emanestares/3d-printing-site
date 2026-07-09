@@ -1,0 +1,113 @@
+ INFO  Accepting connections at http://localhost:5500
+ HTTP  7/9/2026 11:57:03 AM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 11:57:03 AM ::1 Returned 200 in 12 ms
+ HTTP  7/9/2026 11:57:03 AM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 11:57:03 AM ::1 Returned 200 in 1 ms
+ HTTP  7/9/2026 11:57:03 AM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 11:57:03 AM ::1 Returned 200 in 1 ms
+ HTTP  7/9/2026 11:57:04 AM ::1 GET /js/auth.js
+ HTTP  7/9/2026 11:57:04 AM ::1 Returned 200 in 1 ms
+ HTTP  7/9/2026 11:57:04 AM ::1 GET /order.html
+ HTTP  7/9/2026 11:57:04 AM ::1 Returned 301 in 1 ms
+ HTTP  7/9/2026 11:57:22 AM ::1 GET /order.html
+ HTTP  7/9/2026 11:57:22 AM ::1 Returned 301 in 3 ms
+ HTTP  7/9/2026 11:57:37 AM ::1 GET /order.html
+ HTTP  7/9/2026 11:57:37 AM ::1 Returned 301 in 1 ms
+ HTTP  7/9/2026 11:57:37 AM ::1 GET /order
+ HTTP  7/9/2026 11:57:37 AM ::1 Returned 200 in 2 ms
+ HTTP  7/9/2026 11:58:04 AM ::1 GET /
+ HTTP  7/9/2026 11:58:04 AM ::1 Returned 304 in 3 ms
+ HTTP  7/9/2026 11:58:04 AM ::1 GET /js/env.js
+ HTTP  7/9/2026 11:58:04 AM ::1 Returned 304 in 2 ms
+ HTTP  7/9/2026 11:58:04 AM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 11:58:04 AM ::1 Returned 200 in 2 ms
+ HTTP  7/9/2026 11:58:04 AM ::1 GET /js/viewer.js
+ HTTP  7/9/2026 11:58:04 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:04 AM ::1 GET /js/auth.js
+ HTTP  7/9/2026 11:58:04 AM ::1 Returned 200 in 0 ms
+ HTTP  7/9/2026 11:58:04 AM ::1 GET /js/api.js
+ HTTP  7/9/2026 11:58:04 AM ::1 Returned 304 in 2 ms
+ HTTP  7/9/2026 11:58:04 AM ::1 GET /js/config.js
+ HTTP  7/9/2026 11:58:04 AM ::1 Returned 304 in 2 ms
+ HTTP  7/9/2026 11:58:25 AM ::1 GET /order
+ HTTP  7/9/2026 11:58:25 AM ::1 Returned 200 in 1 ms
+ HTTP  7/9/2026 11:58:25 AM ::1 GET /js/env.js
+ HTTP  7/9/2026 11:58:25 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:25 AM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 11:58:25 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:25 AM ::1 GET /js/viewer.js
+ HTTP  7/9/2026 11:58:25 AM ::1 Returned 304 in 0 ms
+ HTTP  7/9/2026 11:58:25 AM ::1 GET /js/api.js
+ HTTP  7/9/2026 11:58:25 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:25 AM ::1 GET /js/auth.js
+ HTTP  7/9/2026 11:58:25 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:25 AM ::1 GET /js/config.js
+ HTTP  7/9/2026 11:58:25 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:59 AM ::1 GET /order
+ HTTP  7/9/2026 11:58:59 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:59 AM ::1 GET /js/env.js
+ HTTP  7/9/2026 11:58:59 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:59 AM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 11:58:59 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:59 AM ::1 GET /js/viewer.js
+ HTTP  7/9/2026 11:58:59 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:59 AM ::1 GET /js/api.js
+ HTTP  7/9/2026 11:58:59 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:59 AM ::1 GET /js/auth.js
+ HTTP  7/9/2026 11:58:59 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 11:58:59 AM ::1 GET /js/config.js
+ HTTP  7/9/2026 11:58:59 AM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:02 PM ::1 GET /
+ HTTP  7/9/2026 12:01:02 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:02 PM ::1 GET /js/env.js
+ HTTP  7/9/2026 12:01:02 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:02 PM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 12:01:02 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:02 PM ::1 GET /js/viewer.js
+ HTTP  7/9/2026 12:01:02 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:02 PM ::1 GET /js/auth.js
+ HTTP  7/9/2026 12:01:02 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:02 PM ::1 GET /js/api.js
+ HTTP  7/9/2026 12:01:02 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:02 PM ::1 GET /js/config.js
+ HTTP  7/9/2026 12:01:02 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:08 PM ::1 GET /services
+ HTTP  7/9/2026 12:01:08 PM ::1 Returned 304 in 2 ms
+ HTTP  7/9/2026 12:01:08 PM ::1 GET /js/env.js
+ HTTP  7/9/2026 12:01:08 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:08 PM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 12:01:08 PM ::1 Returned 304 in 2 ms
+ HTTP  7/9/2026 12:01:08 PM ::1 GET /js/api.js
+ HTTP  7/9/2026 12:01:08 PM ::1 Returned 304 in 0 ms
+ HTTP  7/9/2026 12:01:08 PM ::1 GET /js/auth.js
+ HTTP  7/9/2026 12:01:08 PM ::1 Returned 304 in 0 ms
+ HTTP  7/9/2026 12:01:08 PM ::1 GET /js/config.js
+ HTTP  7/9/2026 12:01:08 PM ::1 Returned 304 in 0 ms
+ HTTP  7/9/2026 12:01:32 PM ::1 GET /
+ HTTP  7/9/2026 12:01:32 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:32 PM ::1 GET /js/env.js
+ HTTP  7/9/2026 12:01:32 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:32 PM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 12:01:32 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:32 PM ::1 GET /js/viewer.js
+ HTTP  7/9/2026 12:01:32 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:32 PM ::1 GET /js/auth.js
+ HTTP  7/9/2026 12:01:32 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:32 PM ::1 GET /js/api.js
+ HTTP  7/9/2026 12:01:32 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:32 PM ::1 GET /js/config.js
+ HTTP  7/9/2026 12:01:32 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:45 PM ::1 GET /order
+ HTTP  7/9/2026 12:01:45 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:45 PM ::1 GET /js/env.js
+ HTTP  7/9/2026 12:01:45 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:45 PM ::1 GET /css/blueprint.css
+ HTTP  7/9/2026 12:01:45 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:45 PM ::1 GET /js/viewer.js
+ HTTP  7/9/2026 12:01:45 PM ::1 Returned 304 in 2 ms
+ HTTP  7/9/2026 12:01:45 PM ::1 GET /js/api.js
+ HTTP  7/9/2026 12:01:45 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:45 PM ::1 GET /js/auth.js
+ HTTP  7/9/2026 12:01:45 PM ::1 Returned 304 in 1 ms
+ HTTP  7/9/2026 12:01:46 PM ::1 GET /js/config.js
+ HTTP  7/9/2026 12:01:46 PM ::1 Returned 304 in 1 ms

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Order Printing — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/index.html">Home</a>
+      <a href="/services.html">Services</a>
+      <a href="/order.html" class="active">Order Printing</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">03 / order printing service</span>
+  <h1 style="margin-top:0.6em;">Order a print</h1>
+
+  <section class="panel" id="upload-panel">
+    <h3>1. Upload your model</h3>
+    <form id="upload-form">
+      <div class="field">
+        <label for="file">STL or OBJ file</label>
+        <input id="file" type="file" accept=".stl,.obj" required />
+      </div>
+      <div class="field">
+        <label for="model-name">Name (optional)</label>
+        <input id="model-name" type="text" placeholder="e.g. bracket-v2" />
+      </div>
+      <p class="error-text" id="upload-error" hidden></p>
+      <button type="submit" id="upload-btn">Upload &amp; preview</button>
+    </form>
+  </section>
+
+  <section class="mt-lg" id="preview-section" hidden>
+    <h3>2. Preview</h3>
+    <div class="viewer-frame">
+      <canvas id="model-canvas"></canvas>
+      <div class="loading-note" id="loading-note">Loading model…</div>
+    </div>
+    <div class="dimension-readout" id="dimensions-note" hidden></div>
+  </section>
+
+  <section class="panel mt-lg" id="quote-panel" hidden>
+    <h3>3. Choose a service &amp; get a quote</h3>
+    <form id="quote-form">
+      <div class="field">
+        <label for="service">Printing service</label>
+        <select id="service" required></select>
+      </div>
+      <div class="grid cols-2">
+        <div class="field">
+          <label for="quantity">Quantity</label>
+          <input id="quantity" type="number" min="1" value="1" required />
+        </div>
+        <div class="field">
+          <label for="weight">Estimated weight (grams)</label>
+          <input id="weight" type="number" min="0.1" step="0.1" required />
+        </div>
+      </div>
+      <p class="hint">Use your slicer's estimate, or judge from the bounding box shown above. Total
+        is <code>price/gram × weight × quantity</code>, floored at the service's minimum job fee.</p>
+      <div class="field">
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" rows="3"></textarea>
+      </div>
+
+      <div class="flex-between panel" style="margin-bottom:1.2rem;">
+        <span class="dimension-label">estimated total</span>
+        <strong id="quote-amount">₱0.00</strong>
+      </div>
+
+      <p class="error-text" id="order-error" hidden></p>
+      <button type="submit" id="order-btn">Submit order</button>
+      <p class="hint" id="order-success" hidden></p>
+    </form>
+  </section>
+
+  <section class="mt-lg">
+    <h3>Your orders</h3>
+    <div id="orders-table"><p class="muted">Loading…</p></div>
+  </section>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { initModelViewer } from "/js/viewer.js";
+  import { apiFetch } from "/js/api.js";
+  import { guardPage, renderNav } from "/js/auth.js";
+
+  guardPage({ requireAuth: true });
+  renderNav();
+
+  let currentModel = null;
+  let services = [];
+
+  const params = new URLSearchParams(location.search);
+  const preselectedServiceId = params.get("serviceId");
+
+  function money(n) { return `₱${Number(n).toFixed(2)}`; }
+
+  function recomputeQuote() {
+    const service = services.find((s) => String(s.id) === document.getElementById("service").value);
+    const qty = Number(document.getElementById("quantity").value || 0);
+    const weight = Number(document.getElementById("weight").value || 0);
+    if (!service || qty <= 0 || weight <= 0) {
+      document.getElementById("quote-amount").textContent = money(0);
+      return;
+    }
+    // mirrors OrderController: quote is the material cost, floored at the service's minimum job fee
+    const materialCost = Number(service.pricePerGram) * weight * qty;
+    const total = Math.max(materialCost, Number(service.baseFee));
+    document.getElementById("quote-amount").textContent = money(total);
+  }
+
+  async function loadServices() {
+    services = await apiFetch("/services");
+    const select = document.getElementById("service");
+    select.innerHTML = services.map((s) =>
+      `<option value="${s.id}">${s.name} — ${s.material} (${money(s.pricePerGram)}/g, ${money(s.baseFee)} min)</option>`
+    ).join("");
+    if (preselectedServiceId) select.value = preselectedServiceId;
+    recomputeQuote();
+  }
+
+  async function loadMyOrders() {
+    const container = document.getElementById("orders-table");
+    try {
+      const orders = await apiFetch("/orders/mine");
+      if (orders.length === 0) {
+        container.innerHTML = `<p class="muted">No orders yet.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>Model</th><th>Service</th><th>Qty</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead>
+          <tbody>
+            ${orders.map((o) => `
+              <tr>
+                <td>${o.modelName}</td>
+                <td>${o.serviceName}</td>
+                <td>${o.quantity}</td>
+                <td>${money(o.quotedPrice)}</td>
+                <td><span class="tag status-${o.status.toLowerCase()}">${o.status}</span></td>
+                <td class="muted">${new Date(o.createdAt).toLocaleDateString()}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    } catch (err) {
+      container.innerHTML = `<p class="error-text">${err.message}</p>`;
+    }
+  }
+
+  document.getElementById("upload-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorText = document.getElementById("upload-error");
+    errorText.hidden = true;
+    // reset state left over from a previous model/order, so it can't look like this new
+    // upload/order already succeeded before it actually has
+    document.getElementById("order-error").hidden = true;
+    document.getElementById("order-success").hidden = true;
+    document.getElementById("dimensions-note").hidden = true;
+
+    const fileInput = document.getElementById("file");
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    const name = document.getElementById("model-name").value;
+    if (name) formData.append("name", name);
+
+    document.getElementById("upload-btn").disabled = true;
+    try {
+      currentModel = await apiFetch("/models", { method: "POST", body: formData });
+
+      document.getElementById("preview-section").hidden = false;
+      document.getElementById("quote-panel").hidden = false;
+
+      const { url, fileFormat } = await apiFetch(`/models/${currentModel.id}/view-url`);
+      const loadingNote = document.getElementById("loading-note");
+      const dimensionsNote = document.getElementById("dimensions-note");
+      loadingNote.hidden = false;
+      loadingNote.textContent = "Loading model…";
+
+      initModelViewer("model-canvas", { url, format: fileFormat }, (info) => {
+        loadingNote.hidden = true;
+        if (info?.error) {
+          loadingNote.hidden = false;
+          loadingNote.textContent = "Failed to load this model.";
+          return;
+        }
+        if (info?.sizeMm) {
+          const { x, y, z } = info.sizeMm;
+          dimensionsNote.hidden = false;
+          dimensionsNote.innerHTML =
+            `<span class="readout-label">Bounding box</span><strong>${x.toFixed(1)} × ${y.toFixed(1)} × ${z.toFixed(1)} mm</strong>`;
+        }
+      });
+
+      if (services.length === 0) await loadServices();
+    } catch (err) {
+      errorText.textContent = err.message;
+      errorText.hidden = false;
+    } finally {
+      document.getElementById("upload-btn").disabled = false;
+    }
+  });
+
+  ["service", "quantity", "weight"].forEach((id) =>
+    document.getElementById(id).addEventListener("input", recomputeQuote)
+  );
+
+  document.getElementById("quote-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorText = document.getElementById("order-error");
+    const successText = document.getElementById("order-success");
+    errorText.hidden = true;
+    successText.hidden = true;
+
+    if (!currentModel) return;
+
+    const payload = {
+      modelId: currentModel.id,
+      serviceId: Number(document.getElementById("service").value),
+      quantity: Number(document.getElementById("quantity").value),
+      estimatedWeightGrams: Number(document.getElementById("weight").value),
+      notes: document.getElementById("notes").value,
+    };
+
+    document.getElementById("order-btn").disabled = true;
+    try {
+      await apiFetch("/orders", { method: "POST", body: JSON.stringify(payload) });
+      successText.textContent = "Order submitted.";
+      successText.hidden = false;
+      await loadMyOrders();
+    } catch (err) {
+      errorText.textContent = err.message;
+      errorText.hidden = false;
+    } finally {
+      document.getElementById("order-btn").disabled = false;
+    }
+  });
+
+  loadMyOrders();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Dashboard — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/admin/dashboard.html" class="active">Dashboard</a>
+      <a href="/admin/services.html">Services</a>
+      <a href="/admin/orders.html">Orders</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">admin / overview</span>
+  <h1 style="margin-top:0.6em;">Dashboard</h1>
+
+  <div class="grid cols-3" id="stat-grid">
+    <div class="card"><span class="dimension-label">pending</span><h2 id="stat-pending">—</h2></div>
+    <div class="card"><span class="dimension-label">in progress</span><h2 id="stat-progress">—</h2></div>
+    <div class="card"><span class="dimension-label">completed</span><h2 id="stat-completed">—</h2></div>
+  </div>
+
+  <div class="mt-lg stack" style="flex-direction: row; gap: 1rem;">
+    <a class="btn" href="/admin/orders.html">Manage orders</a>
+    <a class="btn" href="/admin/services.html">Manage services</a>
+  </div>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { apiFetch } from "/js/api.js";
+  import { guardPage, renderNav } from "/js/auth.js";
+
+  guardPage({ requireAdmin: true });
+  renderNav();
+
+  apiFetch("/admin/orders").then((orders) => {
+    const count = (statuses) => orders.filter((o) => statuses.includes(o.status)).length;
+    document.getElementById("stat-pending").textContent = count(["PENDING"]);
+    document.getElementById("stat-progress").textContent = count(["ACCEPTED", "PRINTING"]);
+    document.getElementById("stat-completed").textContent = count(["COMPLETED"]);
+  });
+</script>
+
+</body>
+</html>

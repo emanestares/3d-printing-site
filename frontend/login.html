@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/index.html">Home</a>
+      <a href="/services.html">Services</a>
+      <a href="/order.html">Order Printing</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">access / login</span>
+  <h1 style="margin-top:0.6em;">Log in</h1>
+
+  <form id="login-form" class="panel form-panel">
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" required autocomplete="current-password" />
+    </div>
+    <p class="error-text" id="error-text" hidden></p>
+    <button type="submit">Log in</button>
+    <p class="hint" style="margin-top:0.8rem;">No account? <a href="/register.html">Register here</a>.</p>
+  </form>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { login } from "/js/auth.js";
+  import { renderNav } from "/js/auth.js";
+  import { isAdmin } from "/js/api.js";
+  renderNav();
+
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorText = document.getElementById("error-text");
+    errorText.hidden = true;
+    try {
+      await login(document.getElementById("email").value, document.getElementById("password").value);
+      window.location.href = isAdmin() ? "/admin/dashboard.html" : "/index.html";
+    } catch (err) {
+      errorText.textContent = err.message;
+      errorText.hidden = false;
+    }
+  });
+</script>
+
+</body>
+</html>

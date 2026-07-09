@@ -1,0 +1,378 @@
+/* ===========================================================
+   Blueprint / technical-drawing theme
+   Shared across every page of the site.
+   =========================================================== */
+
+:root {
+  --blueprint-blue: #0f4c81;
+  --blueprint-line: #1e5fa8;
+  --blueprint-line-soft: #6a92c2;
+  --grid: rgba(30, 95, 168, 0.08);
+  --paper: #fafcff;
+  --panel-bg: rgba(255, 255, 255, 0.65);
+  --ink: #12233d;
+  --ink-soft: #4a5f80;
+  --danger: #b8331f;
+  --ok: #1f7a4d;
+  --warn: #a3711b;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+body {
+  /* first layer is a soft glow that tracks the cursor (see auth.js, --cursor-x/--cursor-y) —
+     "fixed" attachment keeps it locked to the viewport instead of drifting on scroll */
+  background:
+    radial-gradient(480px circle at var(--cursor-x, 50%) var(--cursor-y, 15%), rgba(30, 95, 168, 0.10), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--paper);
+  background-attachment: fixed, scroll, scroll, scroll;
+  color: var(--ink);
+  font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.5;
+}
+
+a { color: var(--blueprint-blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  color: var(--blueprint-blue);
+  margin: 0 0 0.6em;
+}
+
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+
+p { color: var(--ink-soft); }
+
+/* ---------- layout shell ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--blueprint-line);
+  background: var(--panel-bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+}
+
+.site-header .inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.5rem;
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blueprint-blue);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand .mark {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--blueprint-line);
+  display: inline-block;
+  position: relative;
+}
+.brand .mark::before, .brand .mark::after {
+  content: "";
+  position: absolute;
+  background: var(--blueprint-line);
+}
+.brand .mark::before { top: 4px; left: 4px; right: 4px; height: 1px; }
+.brand .mark::after { top: 4px; bottom: 4px; left: 9px; width: 1px; }
+
+nav.main-nav {
+  display: flex;
+  gap: 1.4rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+nav.main-nav a { color: var(--ink); }
+nav.main-nav a.active, nav.main-nav a:hover { color: var(--blueprint-blue); }
+
+main.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.4rem 1.5rem 4rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--blueprint-line);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  padding: 1.2rem;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- blueprint panel / card with crop marks ---------- */
+
+.panel, .card {
+  border: 1px solid var(--blueprint-line);
+  background: var(--panel-bg);
+  padding: 1.4rem;
+  position: relative;
+}
+
+.panel::before, .panel::after, .card::before, .card::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--blueprint-line);
+  transition: width 0.15s ease, height 0.15s ease;
+}
+.panel::before, .card::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.panel::after, .card::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+.card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--blueprint-blue);
+  box-shadow: 0 10px 24px rgba(15, 76, 129, 0.16);
+}
+.card:hover::before, .card:hover::after {
+  width: 16px;
+  height: 16px;
+}
+
+.grid {
+  display: grid;
+  gap: 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) {
+  .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
+}
+
+/* ---------- dimension label / annotation style ---------- */
+
+.dimension-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  color: var(--blueprint-line);
+  border-bottom: 1px dashed var(--blueprint-line);
+  padding-bottom: 1px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid currentColor;
+  padding: 0.15rem 0.5rem;
+}
+.tag.status-pending { color: var(--warn); }
+.tag.status-accepted { color: var(--blueprint-blue); }
+.tag.status-printing { color: var(--blueprint-blue); }
+.tag.status-completed { color: var(--ok); }
+.tag.status-cancelled { color: var(--danger); }
+
+/* ---------- buttons & forms ---------- */
+
+button, .btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--blueprint-line);
+  background: transparent;
+  color: var(--blueprint-blue);
+  padding: 0.55rem 1.1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+button::after, .btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.45) 45%, transparent 60%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+button:hover::after, .btn:hover::after { transform: translateX(130%); transition: transform 0.5s ease; }
+button:hover, .btn:hover { background: var(--blueprint-blue); color: white; }
+button:active:not(:disabled), .btn:active { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button:disabled::after { display: none; }
+
+button.danger, .btn.danger { color: var(--danger); border-color: var(--danger); }
+button.danger:hover, .btn.danger:hover { background: var(--danger); color: white; }
+
+label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  margin-bottom: 0.3rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--blueprint-line-soft);
+  background: white;
+  color: var(--ink);
+  padding: 0.55rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--blueprint-blue);
+}
+
+.field { margin-bottom: 0.4rem; }
+
+.form-panel {
+  max-width: 420px;
+}
+
+.error-text { color: var(--danger); font-size: 0.8rem; margin: -0.4rem 0 0.9rem; }
+.hint { color: var(--ink-soft); font-size: 0.75rem; margin-top: -0.6rem; margin-bottom: 1rem; }
+
+/* ---------- tables ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th, td {
+  border-bottom: 1px solid var(--grid);
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+}
+th {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+  color: var(--blueprint-line);
+  border-bottom: 1px solid var(--blueprint-line);
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 3rem;
+}
+@media (max-width: 800px) {
+  .hero { grid-template-columns: 1fr; }
+}
+
+.hero-viewer {
+  border: 1px solid var(--blueprint-line);
+  aspect-ratio: 4 / 3;
+  position: relative;
+  background: var(--panel-bg);
+}
+
+.crosshair-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--blueprint-line);
+}
+.crosshair-corner.tl { top: 8px; left: 8px; border-top: 1px solid; border-left: 1px solid; }
+.crosshair-corner.tr { top: 8px; right: 8px; border-top: 1px solid; border-right: 1px solid; }
+.crosshair-corner.bl { bottom: 8px; left: 8px; border-bottom: 1px solid; border-left: 1px solid; }
+.crosshair-corner.br { bottom: 8px; right: 8px; border-bottom: 1px solid; border-right: 1px solid; }
+
+/* ---------- viewer canvas frame ---------- */
+
+.viewer-frame {
+  border: 1px solid var(--blueprint-line);
+  background: var(--panel-bg);
+  position: relative;
+  height: 480px;
+}
+.viewer-frame canvas, .hero-viewer canvas { display: block; width: 100%; height: 100%; }
+.hero-viewer canvas { cursor: grab; }
+.hero-viewer canvas:active { cursor: grabbing; }
+
+.dimension-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--blueprint-line);
+  background: rgba(30, 95, 168, 0.09);
+}
+.dimension-readout[hidden] { display: none; }
+.dimension-readout .readout-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.dimension-readout strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--blueprint-blue);
+  letter-spacing: 0.02em;
+}
+
+.viewer-toolbar {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.8rem 0 1.2rem;
+  flex-wrap: wrap;
+}
+
+.loading-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.loading-note[hidden] { display: none; }
+
+/* ---------- utility ---------- */
+
+.muted { color: var(--ink-soft); }
+.text-right { text-align: right; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 0.5rem; }
+.mt-lg { margin-top: 2rem; }
+.center { text-align: center; }

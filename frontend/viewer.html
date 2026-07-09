@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Model Viewer — EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/index.html">Home</a>
+      <a href="/services.html">Services</a>
+      <a href="/order.html">Order Printing</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+  <span class="dimension-label">04 / model view</span>
+  <h1 style="margin-top:0.6em;" id="model-title">Model preview</h1>
+
+  <div class="viewer-frame">
+    <canvas id="model-canvas"></canvas>
+    <div class="loading-note" id="loading-note">Loading model…</div>
+  </div>
+
+  <div class="dimension-readout" id="dimensions-note" hidden></div>
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { initModelViewer } from "/js/viewer.js";
+  import { apiFetch } from "/js/api.js";
+  import { guardPage, renderNav } from "/js/auth.js";
+
+  guardPage({ requireAuth: true });
+  renderNav();
+
+  const params = new URLSearchParams(location.search);
+  const modelId = params.get("modelId");
+  const loadingNote = document.getElementById("loading-note");
+  const dimensionsNote = document.getElementById("dimensions-note");
+
+  if (!modelId) {
+    loadingNote.textContent = "No modelId provided in the URL.";
+  } else {
+    apiFetch(`/models/${modelId}/view-url`)
+      .then(({ url, fileFormat }) => {
+        initModelViewer("model-canvas", { url, format: fileFormat }, (info) => {
+          loadingNote.hidden = true;
+          if (info?.error) {
+            loadingNote.hidden = false;
+            loadingNote.textContent = "Failed to load this model.";
+            return;
+          }
+          if (info?.sizeMm) {
+            const { x, y, z } = info.sizeMm;
+            dimensionsNote.hidden = false;
+            dimensionsNote.innerHTML =
+              `<span class="readout-label">Bounding box</span><strong>${x.toFixed(1)} × ${y.toFixed(1)} × ${z.toFixed(1)} mm</strong>`;
+          }
+        });
+      })
+      .catch((err) => {
+        loadingNote.textContent = err.message;
+      });
+  }
+</script>
+
+</body>
+</html>

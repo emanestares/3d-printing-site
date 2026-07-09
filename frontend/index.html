@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EdgeExtrude</title>
+<script src="/js/env.js"></script>
+<link rel="stylesheet" href="/css/blueprint.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/index.html"><span class="mark"></span> EdgeExtrude</a>
+    <nav class="main-nav">
+      <a href="/index.html" class="active">Home</a>
+      <a href="/services.html">Services</a>
+      <a href="/order.html">Order Printing</a>
+    </nav>
+    <nav class="main-nav" id="nav-account-slot"></nav>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="hero">
+    <div>
+      <span class="dimension-label">01 / preview before you print</span>
+      <h1 style="margin-top:0.6em;">See it printed before it's printed</h1>
+      <p>
+        Upload an STL or OBJ file, inspect it from every angle in the browser, get an instant
+        material quote, and send it to print — no CAD software required on your end.
+      </p>
+      <div class="stack" style="flex-direction: row; gap: 1rem; margin-top: 1.4rem;">
+        <a class="btn" href="/order.html">Start an order</a>
+        <a class="btn" href="/services.html">View services</a>
+      </div>
+    </div>
+
+    <div class="hero-viewer">
+      <canvas id="hero-canvas"></canvas>
+      <div class="crosshair-corner tl"></div>
+      <div class="crosshair-corner tr"></div>
+      <div class="crosshair-corner bl"></div>
+      <div class="crosshair-corner br"></div>
+    </div>
+  </section>
+
+  <section class="grid cols-3">
+    <div class="card">
+      <span class="dimension-label">step 01</span>
+      <h3>Upload your model</h3>
+      <p>Drop in an .stl or .obj file. It's stored securely and only visible to you and admins.</p>
+    </div>
+    <div class="card">
+      <span class="dimension-label">step 02</span>
+      <h3>Preview &amp; quote</h3>
+      <p>Rotate, zoom, and inspect the part, then pick a material to get an instant price estimate.</p>
+    </div>
+    <div class="card">
+      <span class="dimension-label">step 03</span>
+      <h3>Track your print</h3>
+      <p>Follow your order from pending to completed from your account.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">EdgeExtrude — prototype build</footer>
+
+<script type="module">
+  import { initSampleViewer } from "/js/viewer.js";
+  import { renderNav } from "/js/auth.js";
+  renderNav();
+  initSampleViewer("hero-canvas");
+</script>
+
+</body>
+</html>
